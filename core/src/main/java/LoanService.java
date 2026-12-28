@@ -1,0 +1,43 @@
+import org.riverways.corelation.model.Parameter;
+import org.riverways.corelation.model.Query;
+import org.riverways.corelation.model.ResultRow;
+import org.riverways.corelation.model.Search;
+import org.riverways.corelation.xml.CorelationXmlClient;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class LoanService {
+    CorelationXmlClient client;
+
+    public LoanService(CorelationXmlClient client) {
+        this.client = client;
+    }
+
+    public List<ResultRow> getLoans(String filter, Map<String, String> parameters) {
+        var search = Search.create("LOAN", filter);
+        for (var i : parameters.keySet()) {
+            var p = Parameter.create(i, parameters.get(i));
+            search.addParameter(p);
+        }
+
+        var result = client.post(Query.createSingleStepActionQuery(search));
+
+        if (!result.getSingleTransactionResultCode().equals("posted"))
+            throw new IllegalStateException("Transaction failed to complete successfully.");
+
+        return result.unwrapSingleStepActionQueryResult(Search.class).getResultRow();
+    }
+
+    public List<ResultRow> getLoans(String filter, String parameterName, String parameterValue) {
+        Map<String, String> map = new HashMap<>();
+        map.put(parameterName, parameterValue);
+
+        return getLoans(filter, map);
+    }
+
+    public List<ResultRow> getAllLoansForBranch(String branchSerial) {
+        return getLoans("BY_BRANCH_SERIAL", "BRANCH_SERIAL", branchSerial);
+    }
+}
