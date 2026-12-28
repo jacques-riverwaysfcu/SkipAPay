@@ -1,3 +1,5 @@
+package org.riverways.skipapay.services;
+
 import org.riverways.corelation.model.Parameter;
 import org.riverways.corelation.model.Query;
 import org.riverways.corelation.model.ResultRow;
@@ -10,6 +12,7 @@ import java.util.Map;
 
 public class LoanService {
     CorelationXmlClient client;
+    private List<ResultRow> userLoans;
 
     public LoanService(CorelationXmlClient client) {
         this.client = client;
@@ -39,5 +42,12 @@ public class LoanService {
 
     public List<ResultRow> getAllLoansForBranch(String branchSerial) {
         return getLoans("BY_BRANCH_SERIAL", "BRANCH_SERIAL", branchSerial);
+    }
+
+    public List<ResultRow> getAllLoansForUser(String serial) {
+        if (userLoans == null) {
+            userLoans = getLoans("BY_OPENED_BY_USER_SERIAL", "OPENED_BY_USER_SERIAL", serial);
+        }
+        return userLoans;
     }
 }
