@@ -5,17 +5,18 @@ import org.riverways.corelation.model.Query;
 import org.riverways.corelation.model.ResultRow;
 import org.riverways.corelation.model.Search;
 import org.riverways.corelation.xml.CorelationXmlClient;
+import org.riverways.corelation.model.Record;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class LoanService {
-    CorelationXmlClient client;
+public class LoanService extends Service {
+
     private List<ResultRow> userLoans;
 
     public LoanService(CorelationXmlClient client) {
-        this.client = client;
+        super(client);
     }
 
     public List<ResultRow> getLoans(String filter, Map<String, String> parameters) {
@@ -49,5 +50,17 @@ public class LoanService {
             userLoans = getLoans("BY_OPENED_BY_USER_SERIAL", "OPENED_BY_USER_SERIAL", serial);
         }
         return userLoans;
+    }
+
+    public List<ResultRow> getAllLoansForAccountNumber(String accountNumber) {
+        return getLoans("BY_ACCOUNT_NUMBER_ID_OPEN", "ACCOUNT_NUMBER", accountNumber);
+    }
+
+    public Record getRecordforLoan(String serial) {
+        var record = getRecord("LOAN", serial);
+
+        if (record.isEmpty())
+            throw new IllegalArgumentException("Loan record with serial " + serial + " does not exist.");
+        return record.get();
     }
 }
